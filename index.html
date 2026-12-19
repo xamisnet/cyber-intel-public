@@ -3,210 +3,228 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Cyber Intel — public intelligence</title>
+<title>Cyber Intelligence — interactive digest</title>
 <style>
-  body{font-family:-apple-system,'Segoe UI',Roboto,sans-serif;max-width:900px;margin:2rem auto;padding:0 1rem;color:#e6e8ec;background:#0d1117;line-height:1.55}
-  h1{border-bottom:3px solid #58a6ff;padding-bottom:.3rem}
-  h2{margin-top:2.4rem;border-bottom:1px solid #30363d;padding-bottom:.3rem}
-  .latest{float:right;font:12px monospace;color:#58a6ff;border:1px solid #58a6ff;border-radius:12px;padding:2px 10px;margin-top:6px}
-  .latest.muted{color:#8b949e;border-color:#30363d}
-  .day{margin:.8rem 0 .2rem;color:#7ee787;font:13px monospace}
-  ul{margin:.2rem 0 1rem;padding-left:1.2rem}
-  a{color:#58a6ff;text-decoration:none} a:hover{text-decoration:underline}
-  footer{margin-top:3rem;color:#8b949e;font-size:12px;border-top:1px solid #30363d;padding-top:1rem}
-  .arch{color:#8b949e;font-size:12px;margin-top:.5rem}
+  :root{--bg:#0d1117;--panel:#161b22;--border:#30363d;--ink:#e6e8ec;--muted:#8b949e;
+        --accent:#58a6ff;--green:#7ee787;--amber:#d29922;--red:#f85149}
+  *{box-sizing:border-box}
+  body{font-family:-apple-system,'Segoe UI',Roboto,sans-serif;max-width:1100px;margin:2rem auto;
+       padding:0 1rem 3rem;color:var(--ink);background:var(--bg);line-height:1.55}
+  h1{border-bottom:3px solid var(--accent);padding-bottom:.3rem}
+  h1 small{font-size:12px;font-weight:400;color:var(--muted);float:right;margin-top:1rem}
+  .sub{color:var(--muted);margin-top:.4rem;font-size:14px}
+  .tabs{display:flex;gap:0;border-bottom:1px solid var(--border);margin:1.2rem 0 1rem}
+  .tab{padding:.65rem 1.3rem;cursor:pointer;color:var(--muted);border-bottom:2px solid transparent;
+       font-weight:500;user-select:none}
+  .tab.active{color:var(--accent);border-bottom-color:var(--accent)}
+  .tab:hover{color:var(--ink)}
+  .search input{width:100%;padding:.75rem 1rem;border-radius:8px;border:1px solid var(--border);
+        background:var(--panel);color:var(--ink);font:15px inherit}
+  .search input:focus{outline:none;border-color:var(--accent)}
+  .hint{color:var(--muted);font-size:12px;margin:.4rem 0}
+  .group{margin:0 0 .8rem}
+  .grouphead{display:flex;align-items:center;gap:.6rem;background:var(--panel);
+        border:1px solid var(--border);border-radius:8px 8px 0 0;padding:.5rem .8rem;cursor:pointer}
+  .grouphead:hover{border-color:var(--accent)}
+  .grouphead .date{color:var(--green);font:13px monospace;font-weight:600}
+  .grouphead .count{color:var(--muted);font:12px monospace}
+  .grouphead .arrow{margin-left:auto;color:var(--muted);transition:transform .15s}
+  .group.open .arrow{transform:rotate(90deg)}
+  .groupbody{display:none;border:1px solid var(--border);border-top:none;border-radius:0 0 8px 8px;
+        background:var(--bg)}
+  .group.open .groupbody{display:block}
+  .file{display:flex;align-items:center;gap:.7rem;padding:.45rem .9rem;border-top:1px solid var(--border);
+        cursor:pointer}
+  .file:hover{background:var(--panel)}
+  .file.on{background:#1f2430}
+  .file .ic{width:1.3rem;text-align:center}
+  .file .nm{font:13px monospace}
+  .file .sz{color:var(--muted);font:11px monospace;margin-left:auto}
+  .tag{font:10px monospace;padding:1px 6px;border-radius:10px;border:1px solid var(--border);
+        color:var(--muted)}
+  .tag.md{color:var(--accent);border-color:var(--accent)}
+  .tag.pdf{color:var(--red);border-color:var(--red)}
+  .tag.json{color:var(--amber);border-color:var(--amber)}
+  .tag.html{color:var(--green);border-color:var(--green)}
+  .viewer{display:none;border:1px solid var(--border);border-top:none;border-radius:0 0 8px 8px;
+        padding:1rem 1.2rem;background:var(--panel);max-height:70vh;overflow:auto}
+  .viewer.show{display:block}
+  .viewer iframe{width:100%;height:65vh;border:1px solid var(--border);border-radius:6px;background:#fff}
+  .viewer pre{white-space:pre-wrap;font:12px/1.6 ui-monospace,Menlo,Consolas,monospace}
+  .viewer h1,.viewer h2,.viewer h3{border-bottom:1px solid var(--border);padding-bottom:.2rem}
+  .viewer a{color:var(--accent)}
+  .viewer code{background:var(--bg);padding:1px 5px;border-radius:4px}
+  .viewer pre code{display:block;overflow:auto}
+  .viewer blockquote{border-left:3px solid var(--accent);margin:.5rem 0;padding-left:.8rem;color:var(--muted)}
+  .viewer hr{border:none;border-top:1px solid var(--border);margin:1rem 0}
+  .empty{color:var(--muted);padding:2rem;text-align:center}
+  footer{margin-top:3rem;color:var(--muted);font-size:12px;border-top:1px solid var(--border);
+        padding-top:1rem}
+  .noresult{display:none;color:var(--red);padding:1rem}
 </style>
 </head>
 <body>
-  <h1>🛡️ Cyber Intelligence — public digest</h1>
-  <p>Auto-published artifacts from the cyber intelligence pipeline: a daily news digest, the AI horizon scan, and weekly quadrant assessments. Updated daily from the <code>05:00 AEDT</code> scan. Archival copies: <strong>21</strong> news digests · <strong>216</strong> horizon scans · <strong>20</strong> quadrants.</p>
-  <section>
-    <h2>Daily News Digest <span class="latest">2026-12-20</span></h2>
-    <p>CISA KEV and alerts, vendor advisories, breach tracking - the day's top cyber news.</p>
-        <h3 class="day">2026-12-20</h3>
-    <ul>      <li><a href="news/2026-12-20.md" download>2026-12-20.md</a></li></ul>
-    <h3 class="day">2026-12-19</h3>
-    <ul>      <li><a href="news/2026-12-19.md" download>2026-12-19.md</a></li></ul>
-    <h3 class="day">2026-12-18</h3>
-    <ul>      <li><a href="news/2026-12-18.md" download>2026-12-18.md</a></li></ul>
-    <h3 class="day">2026-12-17</h3>
-    <ul>      <li><a href="news/2026-12-17.md" download>2026-12-17.md</a></li></ul>
-    <h3 class="day">2026-12-16</h3>
-    <ul>      <li><a href="news/2026-12-16.md" download>2026-12-16.md</a></li></ul>
-    <h3 class="day">2026-12-15</h3>
-    <ul>      <li><a href="news/2026-12-15.md" download>2026-12-15.md</a></li></ul>
-    <h3 class="day">2026-12-14</h3>
-    <ul>      <li><a href="news/2026-12-14.md" download>2026-12-14.md</a></li></ul>
-    <h3 class="day">2026-12-13</h3>
-    <ul>      <li><a href="news/2026-12-13.md" download>2026-12-13.md</a></li></ul>
-    <h3 class="day">2026-12-12</h3>
-    <ul>      <li><a href="news/2026-12-12.md" download>2026-12-12.md</a></li></ul>
-    <h3 class="day">2026-12-04</h3>
-    <ul>      <li><a href="news/2026-12-04.md" download>2026-12-04.md</a></li></ul>
-    <details><summary>Full archive (21 day-groups)</summary><h4 class="day">2026-12-03</h4><ul>      <li><a href="news/2026-12-03.md" download>2026-12-03.md</a></li></ul>
-<h4 class="day">2026-12-02</h4><ul>      <li><a href="news/2026-12-02.md" download>2026-12-02.md</a></li></ul>
-<h4 class="day">2026-12-01</h4><ul>      <li><a href="news/2026-12-01.md" download>2026-12-01.md</a></li></ul>
-<h4 class="day">2026-11-30</h4><ul>      <li><a href="news/2026-11-30.md" download>2026-11-30.md</a></li></ul>
-<h4 class="day">2026-11-29</h4><ul>      <li><a href="news/2026-11-29.md" download>2026-11-29.md</a></li></ul>
-<h4 class="day">2026-11-28</h4><ul>      <li><a href="news/2026-11-28.md" download>2026-11-28.md</a></li></ul>
-<h4 class="day">2026-11-27</h4><ul>      <li><a href="news/2026-11-27.md" download>2026-11-27.md</a></li></ul>
-<h4 class="day">2026-11-26</h4><ul>      <li><a href="news/2026-11-26.md" download>2026-11-26.md</a></li></ul>
-<h4 class="day">2026-11-25</h4><ul>      <li><a href="news/2026-11-25.md" download>2026-11-25.md</a></li></ul>
-<h4 class="day">2026-11-24</h4><ul>      <li><a href="news/2026-11-24.md" download>2026-11-24.md</a></li></ul>
-<h4 class="day">2026-11-23</h4><ul>      <li><a href="news/2026-11-23.md" download>2026-11-23.md</a></li></ul></details>
-  </section>
-  <section>
-    <h2>AI Horizon Scan <span class="latest">2026-12-20</span></h2>
-    <p>Tracking AI/ML-native vendors and emerging AI cyber capability across cyber orgs; per-org quadrant scoring.</p>
-        <h3 class="day">2026-12-20</h3>
-    <ul>      <li><a href="horizon/2026-12-20.md" download>2026-12-20.md</a></li>      <li><a href="horizon/2026-12-20.pdf" download>2026-12-20.pdf</a></li></ul>
-    <h3 class="day">2026-12-19</h3>
-    <ul>      <li><a href="horizon/2026-12-19.md" download>2026-12-19.md</a></li>      <li><a href="horizon/2026-12-19.pdf" download>2026-12-19.pdf</a></li></ul>
-    <h3 class="day">2026-12-18</h3>
-    <ul>      <li><a href="horizon/2026-12-18.md" download>2026-12-18.md</a></li>      <li><a href="horizon/2026-12-18.pdf" download>2026-12-18.pdf</a></li></ul>
-    <h3 class="day">2026-12-17</h3>
-    <ul>      <li><a href="horizon/2026-12-17.md" download>2026-12-17.md</a></li>      <li><a href="horizon/2026-12-17.pdf" download>2026-12-17.pdf</a></li></ul>
-    <h3 class="day">2026-12-16</h3>
-    <ul>      <li><a href="horizon/2026-12-16.md" download>2026-12-16.md</a></li>      <li><a href="horizon/2026-12-16.pdf" download>2026-12-16.pdf</a></li></ul>
-    <h3 class="day">2026-12-14</h3>
-    <ul>      <li><a href="horizon/2026-12-14.md" download>2026-12-14.md</a></li>      <li><a href="horizon/2026-12-14.pdf" download>2026-12-14.pdf</a></li></ul>
-    <h3 class="day">2026-12-13</h3>
-    <ul>      <li><a href="horizon/2026-12-13.md" download>2026-12-13.md</a></li>      <li><a href="horizon/2026-12-13.pdf" download>2026-12-13.pdf</a></li></ul>
-    <h3 class="day">2026-12-12</h3>
-    <ul>      <li><a href="horizon/2026-12-12.md" download>2026-12-12.md</a></li>      <li><a href="horizon/2026-12-12.pdf" download>2026-12-12.pdf</a></li></ul>
-    <h3 class="day">2026-12-04</h3>
-    <ul>      <li><a href="horizon/2026-12-04.md" download>2026-12-04.md</a></li>      <li><a href="horizon/2026-12-04.pdf" download>2026-12-04.pdf</a></li></ul>
-    <h3 class="day">2026-12-03</h3>
-    <ul>      <li><a href="horizon/2026-12-03.md" download>2026-12-03.md</a></li>      <li><a href="horizon/2026-12-03.pdf" download>2026-12-03.pdf</a></li></ul>
-    <details><summary>Full archive (104 day-groups)</summary><h4 class="day">2026-12-01</h4><ul>      <li><a href="horizon/2026-12-01.md" download>2026-12-01.md</a></li>      <li><a href="horizon/2026-12-01.pdf" download>2026-12-01.pdf</a></li></ul>
-<h4 class="day">2026-11-30</h4><ul>      <li><a href="horizon/2026-11-30.md" download>2026-11-30.md</a></li>      <li><a href="horizon/2026-11-30.pdf" download>2026-11-30.pdf</a></li></ul>
-<h4 class="day">2026-11-28</h4><ul>      <li><a href="horizon/2026-11-28.md" download>2026-11-28.md</a></li>      <li><a href="horizon/2026-11-28.pdf" download>2026-11-28.pdf</a></li></ul>
-<h4 class="day">2026-11-27</h4><ul>      <li><a href="horizon/2026-11-27.md" download>2026-11-27.md</a></li>      <li><a href="horizon/2026-11-27.pdf" download>2026-11-27.pdf</a></li></ul>
-<h4 class="day">2026-11-26</h4><ul>      <li><a href="horizon/2026-11-26.md" download>2026-11-26.md</a></li>      <li><a href="horizon/2026-11-26.pdf" download>2026-11-26.pdf</a></li></ul>
-<h4 class="day">2026-11-25</h4><ul>      <li><a href="horizon/2026-11-25.md" download>2026-11-25.md</a></li>      <li><a href="horizon/2026-11-25.pdf" download>2026-11-25.pdf</a></li></ul>
-<h4 class="day">2026-11-24</h4><ul>      <li><a href="horizon/2026-11-24.md" download>2026-11-24.md</a></li>      <li><a href="horizon/2026-11-24.pdf" download>2026-11-24.pdf</a></li></ul>
-<h4 class="day">2026-11-23</h4><ul>      <li><a href="horizon/2026-11-23.md" download>2026-11-23.md</a></li>      <li><a href="horizon/2026-11-23.pdf" download>2026-11-23.pdf</a></li></ul>
-<h4 class="day">2026-11-22</h4><ul>      <li><a href="horizon/2026-11-22.md" download>2026-11-22.md</a></li>      <li><a href="horizon/2026-11-22.pdf" download>2026-11-22.pdf</a></li></ul>
-<h4 class="day">2026-11-21</h4><ul>      <li><a href="horizon/2026-11-21.md" download>2026-11-21.md</a></li>      <li><a href="horizon/2026-11-21.pdf" download>2026-11-21.pdf</a></li></ul>
-<h4 class="day">2026-11-20</h4><ul>      <li><a href="horizon/2026-11-20.md" download>2026-11-20.md</a></li>      <li><a href="horizon/2026-11-20.pdf" download>2026-11-20.pdf</a></li></ul>
-<h4 class="day">2026-11-19</h4><ul>      <li><a href="horizon/2026-11-19.md" download>2026-11-19.md</a></li>      <li><a href="horizon/2026-11-19.pdf" download>2026-11-19.pdf</a></li></ul>
-<h4 class="day">2026-11-18</h4><ul>      <li><a href="horizon/2026-11-18.md" download>2026-11-18.md</a></li>      <li><a href="horizon/2026-11-18.pdf" download>2026-11-18.pdf</a></li></ul>
-<h4 class="day">2026-11-17</h4><ul>      <li><a href="horizon/2026-11-17.md" download>2026-11-17.md</a></li>      <li><a href="horizon/2026-11-17.pdf" download>2026-11-17.pdf</a></li></ul>
-<h4 class="day">2026-11-16</h4><ul>      <li><a href="horizon/2026-11-16.md" download>2026-11-16.md</a></li>      <li><a href="horizon/2026-11-16.pdf" download>2026-11-16.pdf</a></li></ul>
-<h4 class="day">2026-11-15</h4><ul>      <li><a href="horizon/2026-11-15.md" download>2026-11-15.md</a></li>      <li><a href="horizon/2026-11-15.pdf" download>2026-11-15.pdf</a></li></ul>
-<h4 class="day">2026-11-14</h4><ul>      <li><a href="horizon/2026-11-14.md" download>2026-11-14.md</a></li>      <li><a href="horizon/2026-11-14.pdf" download>2026-11-14.pdf</a></li></ul>
-<h4 class="day">2026-11-13</h4><ul>      <li><a href="horizon/2026-11-13.md" download>2026-11-13.md</a></li>      <li><a href="horizon/2026-11-13.pdf" download>2026-11-13.pdf</a></li></ul>
-<h4 class="day">2026-11-12</h4><ul>      <li><a href="horizon/2026-11-12.md" download>2026-11-12.md</a></li>      <li><a href="horizon/2026-11-12.pdf" download>2026-11-12.pdf</a></li></ul>
-<h4 class="day">2026-11-11</h4><ul>      <li><a href="horizon/2026-11-11.md" download>2026-11-11.md</a></li>      <li><a href="horizon/2026-11-11.pdf" download>2026-11-11.pdf</a></li></ul>
-<h4 class="day">2026-11-10</h4><ul>      <li><a href="horizon/2026-11-10.md" download>2026-11-10.md</a></li>      <li><a href="horizon/2026-11-10.pdf" download>2026-11-10.pdf</a></li></ul>
-<h4 class="day">2026-11-09</h4><ul>      <li><a href="horizon/2026-11-09.md" download>2026-11-09.md</a></li>      <li><a href="horizon/2026-11-09.pdf" download>2026-11-09.pdf</a></li></ul>
-<h4 class="day">2026-11-08</h4><ul>      <li><a href="horizon/2026-11-08.md" download>2026-11-08.md</a></li>      <li><a href="horizon/2026-11-08.pdf" download>2026-11-08.pdf</a></li></ul>
-<h4 class="day">2026-11-07</h4><ul>      <li><a href="horizon/2026-11-07.md" download>2026-11-07.md</a></li>      <li><a href="horizon/2026-11-07.pdf" download>2026-11-07.pdf</a></li></ul>
-<h4 class="day">2026-11-06</h4><ul>      <li><a href="horizon/2026-11-06.md" download>2026-11-06.md</a></li>      <li><a href="horizon/2026-11-06.pdf" download>2026-11-06.pdf</a></li></ul>
-<h4 class="day">2026-11-05</h4><ul>      <li><a href="horizon/2026-11-05.md" download>2026-11-05.md</a></li>      <li><a href="horizon/2026-11-05.pdf" download>2026-11-05.pdf</a></li></ul>
-<h4 class="day">2026-11-04</h4><ul>      <li><a href="horizon/2026-11-04.md" download>2026-11-04.md</a></li>      <li><a href="horizon/2026-11-04.pdf" download>2026-11-04.pdf</a></li></ul>
-<h4 class="day">2026-11-02</h4><ul>      <li><a href="horizon/2026-11-02.md" download>2026-11-02.md</a></li>      <li><a href="horizon/2026-11-02.pdf" download>2026-11-02.pdf</a></li></ul>
-<h4 class="day">2026-11-01</h4><ul>      <li><a href="horizon/2026-11-01.md" download>2026-11-01.md</a></li>      <li><a href="horizon/2026-11-01.pdf" download>2026-11-01.pdf</a></li></ul>
-<h4 class="day">2026-10-31</h4><ul>      <li><a href="horizon/2026-10-31.md" download>2026-10-31.md</a></li>      <li><a href="horizon/2026-10-31.pdf" download>2026-10-31.pdf</a></li></ul>
-<h4 class="day">2026-10-30</h4><ul>      <li><a href="horizon/2026-10-30.md" download>2026-10-30.md</a></li>      <li><a href="horizon/2026-10-30.pdf" download>2026-10-30.pdf</a></li></ul>
-<h4 class="day">2026-10-29</h4><ul>      <li><a href="horizon/2026-10-29.md" download>2026-10-29.md</a></li>      <li><a href="horizon/2026-10-29.pdf" download>2026-10-29.pdf</a></li></ul>
-<h4 class="day">2026-10-28</h4><ul>      <li><a href="horizon/2026-10-28.md" download>2026-10-28.md</a></li>      <li><a href="horizon/2026-10-28.pdf" download>2026-10-28.pdf</a></li></ul>
-<h4 class="day">2026-10-27</h4><ul>      <li><a href="horizon/2026-10-27.md" download>2026-10-27.md</a></li>      <li><a href="horizon/2026-10-27.pdf" download>2026-10-27.pdf</a></li></ul>
-<h4 class="day">2026-10-26</h4><ul>      <li><a href="horizon/2026-10-26.md" download>2026-10-26.md</a></li>      <li><a href="horizon/2026-10-26.pdf" download>2026-10-26.pdf</a></li></ul>
-<h4 class="day">2026-10-25</h4><ul>      <li><a href="horizon/2026-10-25.md" download>2026-10-25.md</a></li>      <li><a href="horizon/2026-10-25.pdf" download>2026-10-25.pdf</a></li></ul>
-<h4 class="day">2026-10-24</h4><ul>      <li><a href="horizon/2026-10-24.md" download>2026-10-24.md</a></li>      <li><a href="horizon/2026-10-24.pdf" download>2026-10-24.pdf</a></li></ul>
-<h4 class="day">2026-10-23</h4><ul>      <li><a href="horizon/2026-10-23.md" download>2026-10-23.md</a></li>      <li><a href="horizon/2026-10-23.pdf" download>2026-10-23.pdf</a></li></ul>
-<h4 class="day">2026-10-22</h4><ul>      <li><a href="horizon/2026-10-22.md" download>2026-10-22.md</a></li>      <li><a href="horizon/2026-10-22.pdf" download>2026-10-22.pdf</a></li></ul>
-<h4 class="day">2026-10-21</h4><ul>      <li><a href="horizon/2026-10-21.md" download>2026-10-21.md</a></li>      <li><a href="horizon/2026-10-21.pdf" download>2026-10-21.pdf</a></li></ul>
-<h4 class="day">2026-10-20</h4><ul>      <li><a href="horizon/2026-10-20.md" download>2026-10-20.md</a></li>      <li><a href="horizon/2026-10-20.pdf" download>2026-10-20.pdf</a></li></ul>
-<h4 class="day">2026-10-19</h4><ul>      <li><a href="horizon/2026-10-19.md" download>2026-10-19.md</a></li>      <li><a href="horizon/2026-10-19.pdf" download>2026-10-19.pdf</a></li></ul>
-<h4 class="day">2026-10-18</h4><ul>      <li><a href="horizon/2026-10-18.md" download>2026-10-18.md</a></li>      <li><a href="horizon/2026-10-18.pdf" download>2026-10-18.pdf</a></li></ul>
-<h4 class="day">2026-10-17</h4><ul>      <li><a href="horizon/2026-10-17.md" download>2026-10-17.md</a></li>      <li><a href="horizon/2026-10-17.pdf" download>2026-10-17.pdf</a></li></ul>
-<h4 class="day">2026-10-16</h4><ul>      <li><a href="horizon/2026-10-16.md" download>2026-10-16.md</a></li>      <li><a href="horizon/2026-10-16.pdf" download>2026-10-16.pdf</a></li></ul>
-<h4 class="day">2026-10-15</h4><ul>      <li><a href="horizon/2026-10-15.md" download>2026-10-15.md</a></li>      <li><a href="horizon/2026-10-15.pdf" download>2026-10-15.pdf</a></li></ul>
-<h4 class="day">2026-10-14</h4><ul>      <li><a href="horizon/2026-10-14.md" download>2026-10-14.md</a></li>      <li><a href="horizon/2026-10-14.pdf" download>2026-10-14.pdf</a></li></ul>
-<h4 class="day">2026-10-13</h4><ul>      <li><a href="horizon/2026-10-13.md" download>2026-10-13.md</a></li>      <li><a href="horizon/2026-10-13.pdf" download>2026-10-13.pdf</a></li></ul>
-<h4 class="day">2026-10-12</h4><ul>      <li><a href="horizon/2026-10-12.md" download>2026-10-12.md</a></li>      <li><a href="horizon/2026-10-12.pdf" download>2026-10-12.pdf</a></li></ul>
-<h4 class="day">2026-10-11</h4><ul>      <li><a href="horizon/2026-10-11.md" download>2026-10-11.md</a></li>      <li><a href="horizon/2026-10-11.pdf" download>2026-10-11.pdf</a></li></ul>
-<h4 class="day">2026-10-10</h4><ul>      <li><a href="horizon/2026-10-10.md" download>2026-10-10.md</a></li>      <li><a href="horizon/2026-10-10.pdf" download>2026-10-10.pdf</a></li></ul>
-<h4 class="day">2026-10-09</h4><ul>      <li><a href="horizon/2026-10-09.md" download>2026-10-09.md</a></li>      <li><a href="horizon/2026-10-09.pdf" download>2026-10-09.pdf</a></li></ul>
-<h4 class="day">2026-10-08</h4><ul>      <li><a href="horizon/2026-10-08.md" download>2026-10-08.md</a></li>      <li><a href="horizon/2026-10-08.pdf" download>2026-10-08.pdf</a></li></ul>
-<h4 class="day">2026-10-07</h4><ul>      <li><a href="horizon/2026-10-07.md" download>2026-10-07.md</a></li>      <li><a href="horizon/2026-10-07.pdf" download>2026-10-07.pdf</a></li></ul>
-<h4 class="day">2026-10-06</h4><ul>      <li><a href="horizon/2026-10-06.md" download>2026-10-06.md</a></li>      <li><a href="horizon/2026-10-06.pdf" download>2026-10-06.pdf</a></li></ul>
-<h4 class="day">2026-10-05</h4><ul>      <li><a href="horizon/2026-10-05.md" download>2026-10-05.md</a></li>      <li><a href="horizon/2026-10-05.pdf" download>2026-10-05.pdf</a></li></ul>
-<h4 class="day">2026-09-30</h4><ul>      <li><a href="horizon/2026-09-30.md" download>2026-09-30.md</a></li>      <li><a href="horizon/2026-09-30.pdf" download>2026-09-30.pdf</a></li></ul>
-<h4 class="day">2026-09-29</h4><ul>      <li><a href="horizon/2026-09-29.md" download>2026-09-29.md</a></li>      <li><a href="horizon/2026-09-29.pdf" download>2026-09-29.pdf</a></li></ul>
-<h4 class="day">2026-09-28</h4><ul>      <li><a href="horizon/2026-09-28.md" download>2026-09-28.md</a></li>      <li><a href="horizon/2026-09-28.pdf" download>2026-09-28.pdf</a></li></ul>
-<h4 class="day">2026-09-27</h4><ul>      <li><a href="horizon/2026-09-27.md" download>2026-09-27.md</a></li>      <li><a href="horizon/2026-09-27.pdf" download>2026-09-27.pdf</a></li></ul>
-<h4 class="day">2026-09-26</h4><ul>      <li><a href="horizon/2026-09-26.md" download>2026-09-26.md</a></li>      <li><a href="horizon/2026-09-26.pdf" download>2026-09-26.pdf</a></li></ul>
-<h4 class="day">2026-09-25</h4><ul>      <li><a href="horizon/2026-09-25.md" download>2026-09-25.md</a></li>      <li><a href="horizon/2026-09-25.pdf" download>2026-09-25.pdf</a></li></ul>
-<h4 class="day">2026-09-23</h4><ul>      <li><a href="horizon/2026-09-23.md" download>2026-09-23.md</a></li>      <li><a href="horizon/2026-09-23.pdf" download>2026-09-23.pdf</a></li></ul>
-<h4 class="day">2026-09-22</h4><ul>      <li><a href="horizon/2026-09-22.md" download>2026-09-22.md</a></li>      <li><a href="horizon/2026-09-22.pdf" download>2026-09-22.pdf</a></li></ul>
-<h4 class="day">2026-09-21</h4><ul>      <li><a href="horizon/2026-09-21.md" download>2026-09-21.md</a></li>      <li><a href="horizon/2026-09-21.pdf" download>2026-09-21.pdf</a></li></ul>
-<h4 class="day">2026-09-19</h4><ul>      <li><a href="horizon/2026-09-19.md" download>2026-09-19.md</a></li>      <li><a href="horizon/2026-09-19.pdf" download>2026-09-19.pdf</a></li></ul>
-<h4 class="day">2026-09-18</h4><ul>      <li><a href="horizon/2026-09-18-cyabra-run.md" download>2026-09-18-cyabra-run.md</a></li>      <li><a href="horizon/2026-09-18-cyabra-run.pdf" download>2026-09-18-cyabra-run.pdf</a></li>      <li><a href="horizon/2026-09-18.md" download>2026-09-18.md</a></li>      <li><a href="horizon/2026-09-18.pdf" download>2026-09-18.pdf</a></li></ul>
-<h4 class="day">2026-09-17</h4><ul>      <li><a href="horizon/2026-09-17.md" download>2026-09-17.md</a></li>      <li><a href="horizon/2026-09-17.pdf" download>2026-09-17.pdf</a></li></ul>
-<h4 class="day">2026-09-16</h4><ul>      <li><a href="horizon/2026-09-16.md" download>2026-09-16.md</a></li>      <li><a href="horizon/2026-09-16.pdf" download>2026-09-16.pdf</a></li></ul>
-<h4 class="day">2026-09-15</h4><ul>      <li><a href="horizon/2026-09-15.md" download>2026-09-15.md</a></li>      <li><a href="horizon/2026-09-15.pdf" download>2026-09-15.pdf</a></li></ul>
-<h4 class="day">2026-09-14</h4><ul>      <li><a href="horizon/2026-09-14.md" download>2026-09-14.md</a></li>      <li><a href="horizon/2026-09-14.pdf" download>2026-09-14.pdf</a></li></ul>
-<h4 class="day">2026-09-13</h4><ul>      <li><a href="horizon/2026-09-13.md" download>2026-09-13.md</a></li>      <li><a href="horizon/2026-09-13.pdf" download>2026-09-13.pdf</a></li></ul>
-<h4 class="day">2026-09-12</h4><ul>      <li><a href="horizon/2026-09-12.md" download>2026-09-12.md</a></li>      <li><a href="horizon/2026-09-12.pdf" download>2026-09-12.pdf</a></li></ul>
-<h4 class="day">2026-09-11</h4><ul>      <li><a href="horizon/2026-09-11.md" download>2026-09-11.md</a></li>      <li><a href="horizon/2026-09-11.pdf" download>2026-09-11.pdf</a></li></ul>
-<h4 class="day">2026-09-10</h4><ul>      <li><a href="horizon/2026-09-10-tprm-run.md" download>2026-09-10-tprm-run.md</a></li>      <li><a href="horizon/2026-09-10-tprm-run.pdf" download>2026-09-10-tprm-run.pdf</a></li>      <li><a href="horizon/2026-09-10.md" download>2026-09-10.md</a></li>      <li><a href="horizon/2026-09-10.pdf" download>2026-09-10.pdf</a></li></ul>
-<h4 class="day">2026-09-09</h4><ul>      <li><a href="horizon/2026-09-09.md" download>2026-09-09.md</a></li>      <li><a href="horizon/2026-09-09.pdf" download>2026-09-09.pdf</a></li></ul>
-<h4 class="day">2026-09-08</h4><ul>      <li><a href="horizon/2026-09-08.md" download>2026-09-08.md</a></li>      <li><a href="horizon/2026-09-08.pdf" download>2026-09-08.pdf</a></li></ul>
-<h4 class="day">2026-09-07</h4><ul>      <li><a href="horizon/2026-09-07.md" download>2026-09-07.md</a></li>      <li><a href="horizon/2026-09-07.pdf" download>2026-09-07.pdf</a></li></ul>
-<h4 class="day">2026-09-06</h4><ul>      <li><a href="horizon/2026-09-06.md" download>2026-09-06.md</a></li>      <li><a href="horizon/2026-09-06.pdf" download>2026-09-06.pdf</a></li></ul>
-<h4 class="day">2026-09-05</h4><ul>      <li><a href="horizon/2026-09-05.md" download>2026-09-05.md</a></li>      <li><a href="horizon/2026-09-05.pdf" download>2026-09-05.pdf</a></li></ul>
-<h4 class="day">2026-09-04</h4><ul>      <li><a href="horizon/2026-09-04-catchup.md" download>2026-09-04-catchup.md</a></li>      <li><a href="horizon/2026-09-04-catchup.pdf" download>2026-09-04-catchup.pdf</a></li></ul>
-<h4 class="day">2026-09-01</h4><ul>      <li><a href="horizon/2026-09-01.md" download>2026-09-01.md</a></li>      <li><a href="horizon/2026-09-01.pdf" download>2026-09-01.pdf</a></li></ul>
-<h4 class="day">2026-08-31</h4><ul>      <li><a href="horizon/2026-08-31.md" download>2026-08-31.md</a></li>      <li><a href="horizon/2026-08-31.pdf" download>2026-08-31.pdf</a></li></ul>
-<h4 class="day">2026-08-30</h4><ul>      <li><a href="horizon/2026-08-30.md" download>2026-08-30.md</a></li>      <li><a href="horizon/2026-08-30.pdf" download>2026-08-30.pdf</a></li></ul>
-<h4 class="day">2026-08-29</h4><ul>      <li><a href="horizon/2026-08-29.md" download>2026-08-29.md</a></li>      <li><a href="horizon/2026-08-29.pdf" download>2026-08-29.pdf</a></li></ul>
-<h4 class="day">2026-08-28</h4><ul>      <li><a href="horizon/2026-08-28.md" download>2026-08-28.md</a></li>      <li><a href="horizon/2026-08-28.pdf" download>2026-08-28.pdf</a></li></ul>
-<h4 class="day">2026-08-27</h4><ul>      <li><a href="horizon/2026-08-27.md" download>2026-08-27.md</a></li>      <li><a href="horizon/2026-08-27.pdf" download>2026-08-27.pdf</a></li></ul>
-<h4 class="day">2026-08-26</h4><ul>      <li><a href="horizon/2026-08-26.md" download>2026-08-26.md</a></li>      <li><a href="horizon/2026-08-26.pdf" download>2026-08-26.pdf</a></li></ul>
-<h4 class="day">2026-08-25</h4><ul>      <li><a href="horizon/2026-08-25.md" download>2026-08-25.md</a></li>      <li><a href="horizon/2026-08-25.pdf" download>2026-08-25.pdf</a></li></ul>
-<h4 class="day">2026-08-24</h4><ul>      <li><a href="horizon/2026-08-24.md" download>2026-08-24.md</a></li>      <li><a href="horizon/2026-08-24.pdf" download>2026-08-24.pdf</a></li></ul>
-<h4 class="day">2026-08-23</h4><ul>      <li><a href="horizon/2026-08-23.md" download>2026-08-23.md</a></li>      <li><a href="horizon/2026-08-23.pdf" download>2026-08-23.pdf</a></li></ul>
-<h4 class="day">2026-08-22</h4><ul>      <li><a href="horizon/2026-08-22.md" download>2026-08-22.md</a></li>      <li><a href="horizon/2026-08-22.pdf" download>2026-08-22.pdf</a></li></ul>
-<h4 class="day">2026-08-21</h4><ul>      <li><a href="horizon/2026-08-21.md" download>2026-08-21.md</a></li>      <li><a href="horizon/2026-08-21.pdf" download>2026-08-21.pdf</a></li></ul>
-<h4 class="day">2026-08-20</h4><ul>      <li><a href="horizon/2026-08-20-cycleA-first-scan.md" download>2026-08-20-cycleA-first-scan.md</a></li>      <li><a href="horizon/2026-08-20-cycleA-first-scan.pdf" download>2026-08-20-cycleA-first-scan.pdf</a></li>      <li><a href="horizon/2026-08-20-cycleB.md" download>2026-08-20-cycleB.md</a></li>      <li><a href="horizon/2026-08-20-cycleB.pdf" download>2026-08-20-cycleB.pdf</a></li>      <li><a href="horizon/2026-08-20.md" download>2026-08-20.md</a></li>      <li><a href="horizon/2026-08-20.pdf" download>2026-08-20.pdf</a></li></ul></details>
-  </section>
-  <section>
-    <h2>Weekly Quadrant <span class="latest">2026-12-20</span></h2>
-    <p>Rank-based quadrant spread (10–90) of cyber orgs by AI-nativeness and security posture, vs prior report.</p>
-        <h3 class="day">2026-12-20</h3>
-    <ul>      <li><a href="quadrant/2026-12-20-quadrant-data.json" download>2026-12-20-quadrant-data.json</a></li>      <li><a href="quadrant/2026-12-20-quadrant.html" download>2026-12-20-quadrant.html</a></li>      <li><a href="quadrant/2026-12-20-quadrant.md" download>2026-12-20-quadrant.md</a></li>      <li><a href="quadrant/2026-12-20-quadrant.pdf" download>2026-12-20-quadrant.pdf</a></li></ul>
-    <h3 class="day">2026-12-13</h3>
-    <ul>      <li><a href="quadrant/2026-12-13-quadrant-data.json" download>2026-12-13-quadrant-data.json</a></li>      <li><a href="quadrant/2026-12-13-quadrant.html" download>2026-12-13-quadrant.html</a></li>      <li><a href="quadrant/2026-12-13-quadrant.md" download>2026-12-13-quadrant.md</a></li>      <li><a href="quadrant/2026-12-13-quadrant.pdf" download>2026-12-13-quadrant.pdf</a></li></ul>
-    <h3 class="day">2026-12-12</h3>
-    <ul>      <li><a href="quadrant/2026-12-12-quadrant-data.json" download>2026-12-12-quadrant-data.json</a></li>      <li><a href="quadrant/2026-12-12-quadrant.html" download>2026-12-12-quadrant.html</a></li>      <li><a href="quadrant/2026-12-12-quadrant.md" download>2026-12-12-quadrant.md</a></li>      <li><a href="quadrant/2026-12-12-quadrant.pdf" download>2026-12-12-quadrant.pdf</a></li></ul>
-    <h3 class="day">2026-11-29</h3>
-    <ul>      <li><a href="quadrant/2026-11-29-quadrant-data.json" download>2026-11-29-quadrant-data.json</a></li>      <li><a href="quadrant/2026-11-29-quadrant.html" download>2026-11-29-quadrant.html</a></li>      <li><a href="quadrant/2026-11-29-quadrant.md" download>2026-11-29-quadrant.md</a></li>      <li><a href="quadrant/2026-11-29-quadrant.pdf" download>2026-11-29-quadrant.pdf</a></li></ul>
-    <h3 class="day">2026-11-22</h3>
-    <ul>      <li><a href="quadrant/2026-11-22-quadrant-data.json" download>2026-11-22-quadrant-data.json</a></li>      <li><a href="quadrant/2026-11-22-quadrant.html" download>2026-11-22-quadrant.html</a></li>      <li><a href="quadrant/2026-11-22-quadrant.md" download>2026-11-22-quadrant.md</a></li>      <li><a href="quadrant/2026-11-22-quadrant.pdf" download>2026-11-22-quadrant.pdf</a></li></ul>
-    <h3 class="day">2026-11-15</h3>
-    <ul>      <li><a href="quadrant/2026-11-15-quadrant-data.json" download>2026-11-15-quadrant-data.json</a></li>      <li><a href="quadrant/2026-11-15-quadrant.html" download>2026-11-15-quadrant.html</a></li>      <li><a href="quadrant/2026-11-15-quadrant.md" download>2026-11-15-quadrant.md</a></li>      <li><a href="quadrant/2026-11-15-quadrant.pdf" download>2026-11-15-quadrant.pdf</a></li></ul>
-    <h3 class="day">2026-11-08</h3>
-    <ul>      <li><a href="quadrant/2026-11-08-quadrant-data.json" download>2026-11-08-quadrant-data.json</a></li>      <li><a href="quadrant/2026-11-08-quadrant.html" download>2026-11-08-quadrant.html</a></li>      <li><a href="quadrant/2026-11-08-quadrant.md" download>2026-11-08-quadrant.md</a></li>      <li><a href="quadrant/2026-11-08-quadrant.pdf" download>2026-11-08-quadrant.pdf</a></li></ul>
-    <h3 class="day">2026-11-01</h3>
-    <ul>      <li><a href="quadrant/2026-11-01-quadrant-data.json" download>2026-11-01-quadrant-data.json</a></li>      <li><a href="quadrant/2026-11-01-quadrant.html" download>2026-11-01-quadrant.html</a></li>      <li><a href="quadrant/2026-11-01-quadrant.md" download>2026-11-01-quadrant.md</a></li>      <li><a href="quadrant/2026-11-01-quadrant.pdf" download>2026-11-01-quadrant.pdf</a></li></ul>
-    <h3 class="day">2026-10-25</h3>
-    <ul>      <li><a href="quadrant/2026-10-25-quadrant-data.json" download>2026-10-25-quadrant-data.json</a></li>      <li><a href="quadrant/2026-10-25-quadrant.html" download>2026-10-25-quadrant.html</a></li>      <li><a href="quadrant/2026-10-25-quadrant.md" download>2026-10-25-quadrant.md</a></li>      <li><a href="quadrant/2026-10-25-quadrant.pdf" download>2026-10-25-quadrant.pdf</a></li></ul>
-    <h3 class="day">2026-10-18</h3>
-    <ul>      <li><a href="quadrant/2026-10-18-quadrant-data.json" download>2026-10-18-quadrant-data.json</a></li>      <li><a href="quadrant/2026-10-18-quadrant.html" download>2026-10-18-quadrant.html</a></li>      <li><a href="quadrant/2026-10-18-quadrant.md" download>2026-10-18-quadrant.md</a></li>      <li><a href="quadrant/2026-10-18-quadrant.pdf" download>2026-10-18-quadrant.pdf</a></li></ul>
-    <details><summary>Full archive (20 day-groups)</summary><h4 class="day">2026-10-11</h4><ul>      <li><a href="quadrant/2026-10-11-quadrant-data.json" download>2026-10-11-quadrant-data.json</a></li>      <li><a href="quadrant/2026-10-11-quadrant.html" download>2026-10-11-quadrant.html</a></li>      <li><a href="quadrant/2026-10-11-quadrant.md" download>2026-10-11-quadrant.md</a></li>      <li><a href="quadrant/2026-10-11-quadrant.pdf" download>2026-10-11-quadrant.pdf</a></li></ul>
-<h4 class="day">2026-10-05</h4><ul>      <li><a href="quadrant/2026-10-05-quadrant-data.json" download>2026-10-05-quadrant-data.json</a></li>      <li><a href="quadrant/2026-10-05-quadrant.html" download>2026-10-05-quadrant.html</a></li>      <li><a href="quadrant/2026-10-05-quadrant.md" download>2026-10-05-quadrant.md</a></li>      <li><a href="quadrant/2026-10-05-quadrant.pdf" download>2026-10-05-quadrant.pdf</a></li></ul>
-<h4 class="day">2026-09-27</h4><ul>      <li><a href="quadrant/2026-09-27-quadrant-data.json" download>2026-09-27-quadrant-data.json</a></li>      <li><a href="quadrant/2026-09-27-quadrant.html" download>2026-09-27-quadrant.html</a></li>      <li><a href="quadrant/2026-09-27-quadrant.md" download>2026-09-27-quadrant.md</a></li>      <li><a href="quadrant/2026-09-27-quadrant.pdf" download>2026-09-27-quadrant.pdf</a></li>      <li><a href="quadrant/2026-09-27-quadrant.png" download>2026-09-27-quadrant.png</a></li>      <li><a href="quadrant/2026-09-27-quadrant.svg" download>2026-09-27-quadrant.svg</a></li></ul>
-<h4 class="day">2026-09-20</h4><ul>      <li><a href="quadrant/2026-09-20-quadrant-data.json" download>2026-09-20-quadrant-data.json</a></li>      <li><a href="quadrant/2026-09-20-quadrant.html" download>2026-09-20-quadrant.html</a></li>      <li><a href="quadrant/2026-09-20-quadrant.md" download>2026-09-20-quadrant.md</a></li>      <li><a href="quadrant/2026-09-20-quadrant.pdf" download>2026-09-20-quadrant.pdf</a></li></ul>
-<h4 class="day">2026-09-14</h4><ul>      <li><a href="quadrant/2026-09-14-quadrant-data.json" download>2026-09-14-quadrant-data.json</a></li>      <li><a href="quadrant/2026-09-14-quadrant.html" download>2026-09-14-quadrant.html</a></li>      <li><a href="quadrant/2026-09-14-quadrant.md" download>2026-09-14-quadrant.md</a></li>      <li><a href="quadrant/2026-09-14-quadrant.pdf" download>2026-09-14-quadrant.pdf</a></li></ul>
-<h4 class="day">2026-09-13</h4><ul>      <li><a href="quadrant/2026-09-13-quadrant-data.json" download>2026-09-13-quadrant-data.json</a></li>      <li><a href="quadrant/2026-09-13-quadrant.html" download>2026-09-13-quadrant.html</a></li>      <li><a href="quadrant/2026-09-13-quadrant.md" download>2026-09-13-quadrant.md</a></li>      <li><a href="quadrant/2026-09-13-quadrant.pdf" download>2026-09-13-quadrant.pdf</a></li></ul>
-<h4 class="day">2026-09-06</h4><ul>      <li><a href="quadrant/2026-09-06-quadrant-data.json" download>2026-09-06-quadrant-data.json</a></li>      <li><a href="quadrant/2026-09-06-quadrant.html" download>2026-09-06-quadrant.html</a></li>      <li><a href="quadrant/2026-09-06-quadrant.md" download>2026-09-06-quadrant.md</a></li>      <li><a href="quadrant/2026-09-06-quadrant.pdf" download>2026-09-06-quadrant.pdf</a></li></ul>
-<h4 class="day">2026-08-30</h4><ul>      <li><a href="quadrant/2026-08-30-quadrant.md" download>2026-08-30-quadrant.md</a></li>      <li><a href="quadrant/2026-08-30-quadrant.pdf" download>2026-08-30-quadrant.pdf</a></li></ul>
-<h4 class="day">2026-08-23</h4><ul>      <li><a href="quadrant/2026-08-23-quadrant.md" download>2026-08-23-quadrant.md</a></li>      <li><a href="quadrant/2026-08-23-quadrant.pdf" download>2026-08-23-quadrant.pdf</a></li></ul>
-<h4 class="day">2026-08-20</h4><ul>      <li><a href="quadrant/2026-08-20-quadrant.md" download>2026-08-20-quadrant.md</a></li>      <li><a href="quadrant/2026-08-20-quadrant.pdf" download>2026-08-20-quadrant.pdf</a></li></ul></details>
-  </section>
-  <footer>Generated 2026-12-20 by the Hermes cyber-intel pipeline. The private cyber-intel-suite repo remains the canonical archive; this public mirror is for read-only consumption. Verify items against primary sources before acting.</footer>
+  <h1>🛡️ Cyber Intelligence <small>interactive digest</small></h1>
+  <div class="sub">Auto-published from the cyber-intel pipeline — daily news, AI horizon scan, weekly quadrant.
+     Archived: <span id="stat-dates">0</span> report dates · <span id="stat-files">0</span> files.</div>
+
+  <div class="tabs" id="tabs"></div>
+  <div class="search"><input id="q" type="search" placeholder="Search by name, date, org, topic, CVE… (filters live)"></div>
+  <div class="hint" id="hint">Click a file to preview it in‑line. Click a date to expand its history.</div>
+
+  <div id="list"></div>
+  <div class="noresult" id="noresult">No files match your search.</div>
+
+  <footer>Generated 2026-12-20 by the Hermes cyber-intel pipeline · private cyber-intel-suite repo remains canonical ·
+         public mirror is read-only · verify items against primary sources before acting.</footer>
+
+<script id="index-data" type="application/json">[{"key":"news","title":"Daily News Digest","blurb":"CISA KEV / alerts, vendor advisories, breach tracking \u2014 the day's top cyber news.","groups":[{"date":"2026-12-20","files":[{"name":"2026-12-20.md","size":4850,"ext":"md"}]},{"date":"2026-12-19","files":[{"name":"2026-12-19.md","size":5363,"ext":"md"}]},{"date":"2026-12-18","files":[{"name":"2026-12-18.md","size":4092,"ext":"md"}]},{"date":"2026-12-17","files":[{"name":"2026-12-17.md","size":5023,"ext":"md"}]},{"date":"2026-12-16","files":[{"name":"2026-12-16.md","size":4092,"ext":"md"}]},{"date":"2026-12-15","files":[{"name":"2026-12-15.md","size":5918,"ext":"md"}]},{"date":"2026-12-14","files":[{"name":"2026-12-14.md","size":4201,"ext":"md"}]},{"date":"2026-12-13","files":[{"name":"2026-12-13.md","size":4113,"ext":"md"}]},{"date":"2026-12-12","files":[{"name":"2026-12-12.md","size":4104,"ext":"md"}]},{"date":"2026-12-04","files":[{"name":"2026-12-04.md","size":4972,"ext":"md"}]},{"date":"2026-12-03","files":[{"name":"2026-12-03.md","size":4476,"ext":"md"}]},{"date":"2026-12-02","files":[{"name":"2026-12-02.md","size":4144,"ext":"md"}]},{"date":"2026-12-01","files":[{"name":"2026-12-01.md","size":5754,"ext":"md"}]},{"date":"2026-11-30","files":[{"name":"2026-11-30.md","size":6174,"ext":"md"}]},{"date":"2026-11-29","files":[{"name":"2026-11-29.md","size":5037,"ext":"md"}]},{"date":"2026-11-28","files":[{"name":"2026-11-28.md","size":6003,"ext":"md"}]},{"date":"2026-11-27","files":[{"name":"2026-11-27.md","size":9062,"ext":"md"}]},{"date":"2026-11-26","files":[{"name":"2026-11-26.md","size":5551,"ext":"md"}]},{"date":"2026-11-25","files":[{"name":"2026-11-25.md","size":5481,"ext":"md"}]},{"date":"2026-11-24","files":[{"name":"2026-11-24.md","size":5448,"ext":"md"}]},{"date":"2026-11-23","files":[{"name":"2026-11-23.md","size":5227,"ext":"md"}]}]},{"key":"horizon","title":"AI Horizon Scan","blurb":"AI/ML-native vendors and emerging AI cyber capability; per-org quadrant scoring.","groups":[{"date":"2026-12-20","files":[{"name":"2026-12-20.md","size":14411,"ext":"md"},{"name":"2026-12-20.pdf","size":119270,"ext":"pdf"}]},{"date":"2026-12-19","files":[{"name":"2026-12-19.md","size":15460,"ext":"md"},{"name":"2026-12-19.pdf","size":111543,"ext":"pdf"}]},{"date":"2026-12-18","files":[{"name":"2026-12-18.md","size":14601,"ext":"md"},{"name":"2026-12-18.pdf","size":119495,"ext":"pdf"}]},{"date":"2026-12-17","files":[{"name":"2026-12-17.md","size":16657,"ext":"md"},{"name":"2026-12-17.pdf","size":126736,"ext":"pdf"}]},{"date":"2026-12-16","files":[{"name":"2026-12-16.md","size":17269,"ext":"md"},{"name":"2026-12-16.pdf","size":152497,"ext":"pdf"}]},{"date":"2026-12-14","files":[{"name":"2026-12-14.md","size":10093,"ext":"md"},{"name":"2026-12-14.pdf","size":105202,"ext":"pdf"}]},{"date":"2026-12-13","files":[{"name":"2026-12-13.md","size":15919,"ext":"md"},{"name":"2026-12-13.pdf","size":137730,"ext":"pdf"}]},{"date":"2026-12-12","files":[{"name":"2026-12-12.md","size":12363,"ext":"md"},{"name":"2026-12-12.pdf","size":117591,"ext":"pdf"}]},{"date":"2026-12-04","files":[{"name":"2026-12-04.md","size":14760,"ext":"md"},{"name":"2026-12-04.pdf","size":117637,"ext":"pdf"}]},{"date":"2026-12-03","files":[{"name":"2026-12-03.md","size":12711,"ext":"md"},{"name":"2026-12-03.pdf","size":125747,"ext":"pdf"}]},{"date":"2026-12-01","files":[{"name":"2026-12-01.md","size":13489,"ext":"md"},{"name":"2026-12-01.pdf","size":111407,"ext":"pdf"}]},{"date":"2026-11-30","files":[{"name":"2026-11-30.md","size":13551,"ext":"md"},{"name":"2026-11-30.pdf","size":137125,"ext":"pdf"}]},{"date":"2026-11-28","files":[{"name":"2026-11-28.md","size":17238,"ext":"md"},{"name":"2026-11-28.pdf","size":128722,"ext":"pdf"}]},{"date":"2026-11-27","files":[{"name":"2026-11-27.md","size":10177,"ext":"md"},{"name":"2026-11-27.pdf","size":117470,"ext":"pdf"}]},{"date":"2026-11-26","files":[{"name":"2026-11-26.md","size":11427,"ext":"md"},{"name":"2026-11-26.pdf","size":97433,"ext":"pdf"}]},{"date":"2026-11-25","files":[{"name":"2026-11-25.md","size":15642,"ext":"md"},{"name":"2026-11-25.pdf","size":109833,"ext":"pdf"}]},{"date":"2026-11-24","files":[{"name":"2026-11-24.md","size":18538,"ext":"md"},{"name":"2026-11-24.pdf","size":140309,"ext":"pdf"}]},{"date":"2026-11-23","files":[{"name":"2026-11-23.md","size":18554,"ext":"md"},{"name":"2026-11-23.pdf","size":130613,"ext":"pdf"}]},{"date":"2026-11-22","files":[{"name":"2026-11-22.md","size":11651,"ext":"md"},{"name":"2026-11-22.pdf","size":116582,"ext":"pdf"}]},{"date":"2026-11-21","files":[{"name":"2026-11-21.md","size":16363,"ext":"md"},{"name":"2026-11-21.pdf","size":126231,"ext":"pdf"}]},{"date":"2026-11-20","files":[{"name":"2026-11-20.md","size":18799,"ext":"md"},{"name":"2026-11-20.pdf","size":128026,"ext":"pdf"}]},{"date":"2026-11-19","files":[{"name":"2026-11-19.md","size":10264,"ext":"md"},{"name":"2026-11-19.pdf","size":112301,"ext":"pdf"}]},{"date":"2026-11-18","files":[{"name":"2026-11-18.md","size":17302,"ext":"md"},{"name":"2026-11-18.pdf","size":135548,"ext":"pdf"}]},{"date":"2026-11-17","files":[{"name":"2026-11-17.md","size":12339,"ext":"md"},{"name":"2026-11-17.pdf","size":127474,"ext":"pdf"}]},{"date":"2026-11-16","files":[{"name":"2026-11-16.md","size":10966,"ext":"md"},{"name":"2026-11-16.pdf","size":102303,"ext":"pdf"}]},{"date":"2026-11-15","files":[{"name":"2026-11-15.md","size":6234,"ext":"md"},{"name":"2026-11-15.pdf","size":90071,"ext":"pdf"}]},{"date":"2026-11-14","files":[{"name":"2026-11-14.md","size":16919,"ext":"md"},{"name":"2026-11-14.pdf","size":137653,"ext":"pdf"}]},{"date":"2026-11-13","files":[{"name":"2026-11-13.md","size":12209,"ext":"md"},{"name":"2026-11-13.pdf","size":117351,"ext":"pdf"}]},{"date":"2026-11-12","files":[{"name":"2026-11-12.md","size":17154,"ext":"md"},{"name":"2026-11-12.pdf","size":163380,"ext":"pdf"}]},{"date":"2026-11-11","files":[{"name":"2026-11-11.md","size":14826,"ext":"md"},{"name":"2026-11-11.pdf","size":152978,"ext":"pdf"}]},{"date":"2026-11-10","files":[{"name":"2026-11-10.md","size":19010,"ext":"md"},{"name":"2026-11-10.pdf","size":135926,"ext":"pdf"}]},{"date":"2026-11-09","files":[{"name":"2026-11-09.md","size":20919,"ext":"md"},{"name":"2026-11-09.pdf","size":143867,"ext":"pdf"}]},{"date":"2026-11-08","files":[{"name":"2026-11-08.md","size":22216,"ext":"md"},{"name":"2026-11-08.pdf","size":148798,"ext":"pdf"}]},{"date":"2026-11-07","files":[{"name":"2026-11-07.md","size":12540,"ext":"md"},{"name":"2026-11-07.pdf","size":129361,"ext":"pdf"}]},{"date":"2026-11-06","files":[{"name":"2026-11-06.md","size":16038,"ext":"md"},{"name":"2026-11-06.pdf","size":145851,"ext":"pdf"}]},{"date":"2026-11-05","files":[{"name":"2026-11-05.md","size":14395,"ext":"md"},{"name":"2026-11-05.pdf","size":138005,"ext":"pdf"}]},{"date":"2026-11-04","files":[{"name":"2026-11-04.md","size":23105,"ext":"md"},{"name":"2026-11-04.pdf","size":159152,"ext":"pdf"}]},{"date":"2026-11-02","files":[{"name":"2026-11-02.md","size":8042,"ext":"md"},{"name":"2026-11-02.pdf","size":100096,"ext":"pdf"}]},{"date":"2026-11-01","files":[{"name":"2026-11-01.md","size":11196,"ext":"md"},{"name":"2026-11-01.pdf","size":113900,"ext":"pdf"}]},{"date":"2026-10-31","files":[{"name":"2026-10-31.md","size":19961,"ext":"md"},{"name":"2026-10-31.pdf","size":158720,"ext":"pdf"}]},{"date":"2026-10-30","files":[{"name":"2026-10-30.md","size":11307,"ext":"md"},{"name":"2026-10-30.pdf","size":106561,"ext":"pdf"}]},{"date":"2026-10-29","files":[{"name":"2026-10-29.md","size":26097,"ext":"md"},{"name":"2026-10-29.pdf","size":174216,"ext":"pdf"}]},{"date":"2026-10-28","files":[{"name":"2026-10-28.md","size":14001,"ext":"md"},{"name":"2026-10-28.pdf","size":128327,"ext":"pdf"}]},{"date":"2026-10-27","files":[{"name":"2026-10-27.md","size":13156,"ext":"md"},{"name":"2026-10-27.pdf","size":112438,"ext":"pdf"}]},{"date":"2026-10-26","files":[{"name":"2026-10-26.md","size":7324,"ext":"md"},{"name":"2026-10-26.pdf","size":93567,"ext":"pdf"}]},{"date":"2026-10-25","files":[{"name":"2026-10-25.md","size":7134,"ext":"md"},{"name":"2026-10-25.pdf","size":94708,"ext":"pdf"}]},{"date":"2026-10-24","files":[{"name":"2026-10-24.md","size":15994,"ext":"md"},{"name":"2026-10-24.pdf","size":119042,"ext":"pdf"}]},{"date":"2026-10-23","files":[{"name":"2026-10-23.md","size":12993,"ext":"md"},{"name":"2026-10-23.pdf","size":118944,"ext":"pdf"}]},{"date":"2026-10-22","files":[{"name":"2026-10-22.md","size":11183,"ext":"md"},{"name":"2026-10-22.pdf","size":109333,"ext":"pdf"}]},{"date":"2026-10-21","files":[{"name":"2026-10-21.md","size":13873,"ext":"md"},{"name":"2026-10-21.pdf","size":124343,"ext":"pdf"}]},{"date":"2026-10-20","files":[{"name":"2026-10-20.md","size":22529,"ext":"md"},{"name":"2026-10-20.pdf","size":154561,"ext":"pdf"}]},{"date":"2026-10-19","files":[{"name":"2026-10-19.md","size":16066,"ext":"md"},{"name":"2026-10-19.pdf","size":151884,"ext":"pdf"}]},{"date":"2026-10-18","files":[{"name":"2026-10-18.md","size":9531,"ext":"md"},{"name":"2026-10-18.pdf","size":118281,"ext":"pdf"}]},{"date":"2026-10-17","files":[{"name":"2026-10-17.md","size":14227,"ext":"md"},{"name":"2026-10-17.pdf","size":117257,"ext":"pdf"}]},{"date":"2026-10-16","files":[{"name":"2026-10-16.md","size":19384,"ext":"md"},{"name":"2026-10-16.pdf","size":136368,"ext":"pdf"}]},{"date":"2026-10-15","files":[{"name":"2026-10-15.md","size":12061,"ext":"md"},{"name":"2026-10-15.pdf","size":109807,"ext":"pdf"}]},{"date":"2026-10-14","files":[{"name":"2026-10-14.md","size":16717,"ext":"md"},{"name":"2026-10-14.pdf","size":131175,"ext":"pdf"}]},{"date":"2026-10-13","files":[{"name":"2026-10-13.md","size":22415,"ext":"md"},{"name":"2026-10-13.pdf","size":177563,"ext":"pdf"}]},{"date":"2026-10-12","files":[{"name":"2026-10-12.md","size":10588,"ext":"md"},{"name":"2026-10-12.pdf","size":108830,"ext":"pdf"}]},{"date":"2026-10-11","files":[{"name":"2026-10-11.md","size":15894,"ext":"md"},{"name":"2026-10-11.pdf","size":140558,"ext":"pdf"}]},{"date":"2026-10-10","files":[{"name":"2026-10-10.md","size":9571,"ext":"md"},{"name":"2026-10-10.pdf","size":114358,"ext":"pdf"}]},{"date":"2026-10-09","files":[{"name":"2026-10-09.md","size":22457,"ext":"md"},{"name":"2026-10-09.pdf","size":199691,"ext":"pdf"}]},{"date":"2026-10-08","files":[{"name":"2026-10-08.md","size":17375,"ext":"md"},{"name":"2026-10-08.pdf","size":152639,"ext":"pdf"}]},{"date":"2026-10-07","files":[{"name":"2026-10-07.md","size":8899,"ext":"md"},{"name":"2026-10-07.pdf","size":113416,"ext":"pdf"}]},{"date":"2026-10-06","files":[{"name":"2026-10-06.md","size":13586,"ext":"md"},{"name":"2026-10-06.pdf","size":133352,"ext":"pdf"}]},{"date":"2026-10-05","files":[{"name":"2026-10-05.md","size":18667,"ext":"md"},{"name":"2026-10-05.pdf","size":126807,"ext":"pdf"}]},{"date":"2026-09-30","files":[{"name":"2026-09-30.md","size":11885,"ext":"md"},{"name":"2026-09-30.pdf","size":129458,"ext":"pdf"}]},{"date":"2026-09-29","files":[{"name":"2026-09-29.md","size":17646,"ext":"md"},{"name":"2026-09-29.pdf","size":136348,"ext":"pdf"}]},{"date":"2026-09-28","files":[{"name":"2026-09-28.md","size":16456,"ext":"md"},{"name":"2026-09-28.pdf","size":158345,"ext":"pdf"}]},{"date":"2026-09-27","files":[{"name":"2026-09-27.md","size":15914,"ext":"md"},{"name":"2026-09-27.pdf","size":147845,"ext":"pdf"}]},{"date":"2026-09-26","files":[{"name":"2026-09-26.md","size":16353,"ext":"md"},{"name":"2026-09-26.pdf","size":154022,"ext":"pdf"}]},{"date":"2026-09-25","files":[{"name":"2026-09-25.md","size":14243,"ext":"md"},{"name":"2026-09-25.pdf","size":131746,"ext":"pdf"}]},{"date":"2026-09-23","files":[{"name":"2026-09-23.md","size":16235,"ext":"md"},{"name":"2026-09-23.pdf","size":127662,"ext":"pdf"}]},{"date":"2026-09-22","files":[{"name":"2026-09-22.md","size":8465,"ext":"md"},{"name":"2026-09-22.pdf","size":111401,"ext":"pdf"}]},{"date":"2026-09-21","files":[{"name":"2026-09-21.md","size":10610,"ext":"md"},{"name":"2026-09-21.pdf","size":110558,"ext":"pdf"}]},{"date":"2026-09-19","files":[{"name":"2026-09-19.md","size":15313,"ext":"md"},{"name":"2026-09-19.pdf","size":119811,"ext":"pdf"}]},{"date":"2026-09-18","files":[{"name":"2026-09-18-cyabra-run.md","size":8614,"ext":"md"},{"name":"2026-09-18.md","size":18510,"ext":"md"},{"name":"2026-09-18-cyabra-run.pdf","size":127863,"ext":"pdf"},{"name":"2026-09-18.pdf","size":143591,"ext":"pdf"}]},{"date":"2026-09-17","files":[{"name":"2026-09-17.md","size":13688,"ext":"md"},{"name":"2026-09-17.pdf","size":127174,"ext":"pdf"}]},{"date":"2026-09-16","files":[{"name":"2026-09-16.md","size":21971,"ext":"md"},{"name":"2026-09-16.pdf","size":166918,"ext":"pdf"}]},{"date":"2026-09-15","files":[{"name":"2026-09-15.md","size":24136,"ext":"md"},{"name":"2026-09-15.pdf","size":155253,"ext":"pdf"}]},{"date":"2026-09-14","files":[{"name":"2026-09-14.md","size":21746,"ext":"md"},{"name":"2026-09-14.pdf","size":152183,"ext":"pdf"}]},{"date":"2026-09-13","files":[{"name":"2026-09-13.md","size":18247,"ext":"md"},{"name":"2026-09-13.pdf","size":135953,"ext":"pdf"}]},{"date":"2026-09-12","files":[{"name":"2026-09-12.md","size":20090,"ext":"md"},{"name":"2026-09-12.pdf","size":153114,"ext":"pdf"}]},{"date":"2026-09-11","files":[{"name":"2026-09-11.md","size":20182,"ext":"md"},{"name":"2026-09-11.pdf","size":135506,"ext":"pdf"}]},{"date":"2026-09-10","files":[{"name":"2026-09-10-tprm-run.md","size":9443,"ext":"md"},{"name":"2026-09-10.md","size":21356,"ext":"md"},{"name":"2026-09-10-tprm-run.pdf","size":131795,"ext":"pdf"},{"name":"2026-09-10.pdf","size":168891,"ext":"pdf"}]},{"date":"2026-09-09","files":[{"name":"2026-09-09.md","size":18895,"ext":"md"},{"name":"2026-09-09.pdf","size":144402,"ext":"pdf"}]},{"date":"2026-09-08","files":[{"name":"2026-09-08.md","size":15714,"ext":"md"},{"name":"2026-09-08.pdf","size":123676,"ext":"pdf"}]},{"date":"2026-09-07","files":[{"name":"2026-09-07.md","size":18649,"ext":"md"},{"name":"2026-09-07.pdf","size":133080,"ext":"pdf"}]},{"date":"2026-09-06","files":[{"name":"2026-09-06.md","size":26019,"ext":"md"},{"name":"2026-09-06.pdf","size":173630,"ext":"pdf"}]},{"date":"2026-09-05","files":[{"name":"2026-09-05.md","size":29791,"ext":"md"},{"name":"2026-09-05.pdf","size":201150,"ext":"pdf"}]},{"date":"2026-09-04","files":[{"name":"2026-09-04-catchup.md","size":23715,"ext":"md"},{"name":"2026-09-04-catchup.pdf","size":173756,"ext":"pdf"}]},{"date":"2026-09-01","files":[{"name":"2026-09-01.md","size":18041,"ext":"md"},{"name":"2026-09-01.pdf","size":149030,"ext":"pdf"}]},{"date":"2026-08-31","files":[{"name":"2026-08-31.md","size":16747,"ext":"md"},{"name":"2026-08-31.pdf","size":126273,"ext":"pdf"}]},{"date":"2026-08-30","files":[{"name":"2026-08-30.md","size":21482,"ext":"md"},{"name":"2026-08-30.pdf","size":155488,"ext":"pdf"}]},{"date":"2026-08-29","files":[{"name":"2026-08-29.md","size":16536,"ext":"md"},{"name":"2026-08-29.pdf","size":135687,"ext":"pdf"}]},{"date":"2026-08-28","files":[{"name":"2026-08-28.md","size":18770,"ext":"md"},{"name":"2026-08-28.pdf","size":150761,"ext":"pdf"}]},{"date":"2026-08-27","files":[{"name":"2026-08-27.md","size":20710,"ext":"md"},{"name":"2026-08-27.pdf","size":139783,"ext":"pdf"}]},{"date":"2026-08-26","files":[{"name":"2026-08-26.md","size":16925,"ext":"md"},{"name":"2026-08-26.pdf","size":128130,"ext":"pdf"}]},{"date":"2026-08-25","files":[{"name":"2026-08-25.md","size":17193,"ext":"md"},{"name":"2026-08-25.pdf","size":129913,"ext":"pdf"}]},{"date":"2026-08-24","files":[{"name":"2026-08-24.md","size":15450,"ext":"md"},{"name":"2026-08-24.pdf","size":120428,"ext":"pdf"}]},{"date":"2026-08-23","files":[{"name":"2026-08-23.md","size":24767,"ext":"md"},{"name":"2026-08-23.pdf","size":155199,"ext":"pdf"}]},{"date":"2026-08-22","files":[{"name":"2026-08-22.md","size":21024,"ext":"md"},{"name":"2026-08-22.pdf","size":146624,"ext":"pdf"}]},{"date":"2026-08-21","files":[{"name":"2026-08-21.md","size":18757,"ext":"md"},{"name":"2026-08-21.pdf","size":136950,"ext":"pdf"}]},{"date":"2026-08-20","files":[{"name":"2026-08-20-cycleA-first-scan.md","size":37531,"ext":"md"},{"name":"2026-08-20-cycleB.md","size":24467,"ext":"md"},{"name":"2026-08-20.md","size":37531,"ext":"md"},{"name":"2026-08-20-cycleA-first-scan.pdf","size":194508,"ext":"pdf"},{"name":"2026-08-20-cycleB.pdf","size":160438,"ext":"pdf"},{"name":"2026-08-20.pdf","size":194508,"ext":"pdf"}]}]},{"key":"quadrant","title":"Weekly Quadrant","blurb":"Rank-based quadrant spread (10\u201390) of cyber orgs by AI-nativeness and security posture.","groups":[{"date":"2026-12-20","files":[{"name":"2026-12-20-quadrant.md","size":13207,"ext":"md"},{"name":"2026-12-20-quadrant-data.json","size":304262,"ext":"json"},{"name":"2026-12-20-quadrant.html","size":467134,"ext":"html"},{"name":"2026-12-20-quadrant.pdf","size":141472,"ext":"pdf"},{"name":"build_2026-12-20_data.py","size":29538,"ext":"py"}]},{"date":"2026-12-13","files":[{"name":"2026-12-13-quadrant.md","size":10126,"ext":"md"},{"name":"2026-12-13-quadrant-data.json","size":285785,"ext":"json"},{"name":"2026-12-13-quadrant.html","size":447345,"ext":"html"},{"name":"2026-12-13-quadrant.pdf","size":122686,"ext":"pdf"},{"name":"build_2026-12-13_data.py","size":20413,"ext":"py"}]},{"date":"2026-12-12","files":[{"name":"2026-12-12-quadrant.md","size":42566,"ext":"md"},{"name":"2026-12-12-quadrant-data.json","size":284147,"ext":"json"},{"name":"2026-12-12-quadrant.html","size":445583,"ext":"html"},{"name":"2026-12-12-quadrant.pdf","size":443065,"ext":"pdf"},{"name":"build_2026-12-12_data.py","size":48059,"ext":"py"}]},{"date":"2026-11-29","files":[{"name":"2026-11-29-quadrant.md","size":46781,"ext":"md"},{"name":"2026-11-29-quadrant-data.json","size":261414,"ext":"json"},{"name":"2026-11-29-quadrant.html","size":421713,"ext":"html"},{"name":"2026-11-29-quadrant.pdf","size":445260,"ext":"pdf"},{"name":"build_2026-11-29_data.py","size":41449,"ext":"py"}]},{"date":"2026-11-22","files":[{"name":"2026-11-22-quadrant.md","size":45874,"ext":"md"},{"name":"2026-11-22-quadrant-data.json","size":243977,"ext":"json"},{"name":"2026-11-22-quadrant.html","size":403244,"ext":"html"},{"name":"2026-11-22-quadrant.pdf","size":431551,"ext":"pdf"},{"name":"build_2026-11-22_data.py","size":11152,"ext":"py"},{"name":"update_meta_2026-11-22.py","size":11639,"ext":"py"}]},{"date":"2026-11-15","files":[{"name":"2026-11-15-quadrant.md","size":53599,"ext":"md"},{"name":"2026-11-15-quadrant-data.json","size":231842,"ext":"json"},{"name":"2026-11-15-quadrant.html","size":390429,"ext":"html"},{"name":"2026-11-15-quadrant.pdf","size":426844,"ext":"pdf"},{"name":"build_2026-11-15_data.py","size":28926,"ext":"py"},{"name":"gen_md_2026-11-15.py","size":3973,"ext":"py"}]},{"date":"2026-11-08","files":[{"name":"2026-11-08-quadrant.md","size":48241,"ext":"md"},{"name":"2026-11-08-quadrant-data.json","size":221528,"ext":"json"},{"name":"2026-11-08-quadrant.html","size":379569,"ext":"html"},{"name":"2026-11-08-quadrant.pdf","size":436974,"ext":"pdf"},{"name":"build_2026-11-08_data.py","size":29189,"ext":"py"},{"name":"gen_md_2026-11-08.py","size":4004,"ext":"py"}]},{"date":"2026-11-01","files":[{"name":"2026-11-01-quadrant.md","size":54316,"ext":"md"},{"name":"2026-11-01-quadrant-data.json","size":212900,"ext":"json"},{"name":"2026-11-01-quadrant.html","size":370235,"ext":"html"},{"name":"2026-11-01-quadrant.pdf","size":441966,"ext":"pdf"},{"name":"build_2026-11-01_data.py","size":32934,"ext":"py"},{"name":"gen_md_2026-11-01.py","size":3102,"ext":"py"}]},{"date":"2026-10-25","files":[{"name":"2026-10-25-quadrant.md","size":8377,"ext":"md"},{"name":"2026-10-25-quadrant-data.json","size":200175,"ext":"json"},{"name":"2026-10-25-quadrant.html","size":356566,"ext":"html"},{"name":"2026-10-25-quadrant.pdf","size":123299,"ext":"pdf"},{"name":"build_2026-10-25_data.py","size":36669,"ext":"py"}]},{"date":"2026-10-18","files":[{"name":"2026-10-18-quadrant.md","size":41548,"ext":"md"},{"name":"2026-10-18-quadrant-data.json","size":184709,"ext":"json"},{"name":"2026-10-18-quadrant.html","size":339683,"ext":"html"},{"name":"2026-10-18-quadrant.pdf","size":390567,"ext":"pdf"},{"name":"build_2026-10-18_data.py","size":35259,"ext":"py"},{"name":"gen_md_2026-10-18.py","size":3049,"ext":"py"}]},{"date":"2026-10-11","files":[{"name":"2026-10-11-quadrant.md","size":37750,"ext":"md"},{"name":"2026-10-11-quadrant-data.json","size":188951,"ext":"json"},{"name":"2026-10-11-quadrant.html","size":320124,"ext":"html"},{"name":"2026-10-11-quadrant.pdf","size":352972,"ext":"pdf"},{"name":"build_2026-10-11_data.py","size":25812,"ext":"py"},{"name":"gen_2026-10-11_md.py","size":3233,"ext":"py"}]},{"date":"2026-10-05","files":[{"name":"2026-10-05-quadrant.md","size":32556,"ext":"md"},{"name":"2026-10-05-quadrant-data.json","size":234632,"ext":"json"},{"name":"2026-10-05-quadrant.html","size":388997,"ext":"html"},{"name":"2026-10-05-quadrant.pdf","size":236034,"ext":"pdf"},{"name":"build_2026-10-05_data.py","size":31753,"ext":"py"}]},{"date":"2026-09-27","files":[{"name":"2026-09-27-quadrant.md","size":31593,"ext":"md"},{"name":"2026-09-27-quadrant-data.json","size":96756,"ext":"json"},{"name":"2026-09-27-quadrant.html","size":246814,"ext":"html"},{"name":"2026-09-27-quadrant.pdf","size":457534,"ext":"pdf"},{"name":"2026-09-27-quadrant.png","size":174840,"ext":"png"},{"name":"2026-09-27-quadrant.svg","size":34188,"ext":"svg"},{"name":"build_2026-09-27_data.py","size":36182,"ext":"py"}]},{"date":"2026-09-20","files":[{"name":"2026-09-20-quadrant.md","size":19420,"ext":"md"},{"name":"2026-09-20-quadrant-data.json","size":112533,"ext":"json"},{"name":"2026-09-20-quadrant.html","size":241681,"ext":"html"},{"name":"2026-09-20-quadrant.pdf","size":257236,"ext":"pdf"}]},{"date":"2026-09-18","files":[{"name":"2026-09-18-cyabra-vs-blackbird.md","size":9268,"ext":"md"},{"name":"2026-09-18-cyabra-vs-blackbird.pdf","size":131220,"ext":"pdf"}]},{"date":"2026-09-14","files":[{"name":"2026-09-14-quadrant.md","size":37582,"ext":"md"},{"name":"2026-09-14-quadrant-data.json","size":125325,"ext":"json"},{"name":"2026-09-14-quadrant.html","size":272263,"ext":"html"},{"name":"2026-09-14-quadrant.pdf","size":405485,"ext":"pdf"},{"name":"build_2026-09-14_data.py","size":17960,"ext":"py"},{"name":"gen_2026-09-14_md.py","size":28357,"ext":"py"}]},{"date":"2026-09-13","files":[{"name":"2026-09-13-quadrant.md","size":36681,"ext":"md"},{"name":"2026-09-13-quadrant-data.json","size":113408,"ext":"json"},{"name":"2026-09-13-quadrant.html","size":258756,"ext":"html"},{"name":"2026-09-13-quadrant.pdf","size":386042,"ext":"pdf"}]},{"date":"2026-09-06","files":[{"name":"2026-09-06-quadrant.md","size":29658,"ext":"md"},{"name":"2026-09-06-quadrant-data.json","size":81270,"ext":"json"},{"name":"2026-09-06-quadrant.html","size":223754,"ext":"html"},{"name":"2026-09-06-quadrant.pdf","size":314552,"ext":"pdf"}]},{"date":"2026-08-30","files":[{"name":"2026-08-30-quadrant.md","size":38034,"ext":"md"},{"name":"2026-08-30-quadrant.pdf","size":1171114,"ext":"pdf"}]},{"date":"2026-08-23","files":[{"name":"2026-08-23-quadrant.md","size":25478,"ext":"md"},{"name":"2026-08-23-quadrant.pdf","size":653390,"ext":"pdf"}]},{"date":"2026-08-20","files":[{"name":"2026-08-20-quadrant.md","size":18935,"ext":"md"},{"name":"2026-08-20-quadrant.pdf","size":597849,"ext":"pdf"}]}]}]</script>
+<script>
+"use strict";
+const FEEDS = JSON.parse(document.getElementById('index-data').textContent);
+const state = { tab: FEEDS[0]?.key || 'news', cur: {} };
+
+// ---------- tiny markdown renderer (embedded, no CDN) ----------
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+function inline(s){
+  s=esc(s);
+  s=s.replace(/`([^`]+)`/g,'<code>$1</code>');
+  s=s.replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>').replace(/\*([^*]+)\*/g,'<i>$1</i>');
+  s=s.replace(/\[([^\]]+)\]\(([^)]+)\)/g,(_,t,u)=>t&&u&&!u.startsWith('data')?`<a href="${u}" target="_blank" rel="noopener">${t}</a>`:t);
+  s=s.replace(/\*\s+([^*]+)/g,(m,t)=>t.startsWith('<')?m:'· '+t);
+  return s;
+}
+function md(t){
+  const lines = t.split(/\r?\n/);
+  let html='', inList=false;
+  for(const raw of lines){
+    const l=raw.trimEnd(); let m;
+    if(!l.trim()){ if(inList){html+='</ul>';inList=false} html+='\n'; continue }
+    if(m=l.match(/^#{1,6}\s+(.*)/)){ if(inList){html+='</ul>';inList=false}
+      const n=m[1].length; html+='<h'+Math.min(n,4)+'>'+inline(m[2])+'</h'+Math.min(n,4)+'>'; continue }
+    if(m=l.match(/^\s*(?:[-*]|\d+\.)\s+(.*)/)){ if(!inList){html+='<ul>';inList=true}
+      html+='<li>'+inline(m[1])+'</li>'; continue }
+    if(l.trim()==='---'||l.trim()==='***'){ if(inList){html+='</ul>';inList=false} html+='<hr>'; continue }
+    if(m=l.match(/^>\s?(.*)/)){ if(inList){html+='</ul>';inList=false} html+='<blockquote>'+inline(m[1])+'</blockquote>'; continue }
+    if(inList){html+='</ul>';inList=false}
+    html+='<p>'+inline(l)+'</p>';
+  }
+  if(inList) html+='</ul>';
+  return html;
+}
+function fmt(n){return n>=1048576?(n/1048576).toFixed(1)+' MiB':n>=1024?(n/1024).toFixed(1)+' KiB':n+' B'}
+function icon(ext){
+  if(ext==='md')return '🗎'; if(ext==='html')return '🌐'; if(ext==='pdf')return '📕';
+  if(ext==='json')return '{}'; if(ext==='png')return '🖼'; if(ext==='svg')return '🌀'; return '•'
+}
+
+// ---------- tabs ----------
+const tabsEl=document.getElementById('tabs');
+FEEDS.forEach(f=>{
+  const t=document.createElement('div');
+  t.className='tab'+(state.tab===f.key?' active':'');
+  t.textContent=f.title; t.dataset.key=f.key;
+  t.onclick=()=>{state.tab=f.key;state.cur={};document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+    t.classList.add('active');render()};
+  tabsEl.appendChild(t);
+});
+
+function allFiles(){const a=[];FEEDS.forEach(f=>f.groups.forEach(g=>g.files.forEach(fl=>a.push({f,fl,g}))));return a}
+
+function render(){
+  const list=document.getElementById('list'); list.innerHTML='';
+  let total=0;
+  FEEDS.forEach(f=>{
+    if(state.tab!=='all'&&state.tab!==f.key)return;
+    f.groups.forEach(g=>{
+      const sec=document.createElement('section');
+      sec.innerHTML='<div class="group" data-f="'+f.key+'" data-d="'+g.date+'">'+
+        '<div class="grouphead"><span class="date">'+g.date+'</span>'+
+        '<span class="count">'+f.title+' · '+g.files.length+' file'+(g.files.length>1?'s':'')+'</span>'+
+        '<span class="arrow">▸</span></div><div class="groupbody"></div></div>';
+      const head=sec.querySelector('.grouphead'), body=sec.querySelector('.groupbody');
+      head.onclick=()=>{sec.querySelector('.group').classList.toggle('open')};
+      g.files.forEach(fl=>{
+        total++;
+        const id=f.key+'/'+g.date+'/'+fl.name;
+        const row=document.createElement('div');
+        row.className='file'+(state.cur[id]?' on':'');
+        row.innerHTML='<span class="ic">'+icon(fl.ext)+'</span><span class="nm">'+fl.name+'</span>'+
+          '<span class="tag '+fl.ext+'">'+fl.ext+'</span><span class="sz">'+fmt(fl.size)+'</span>';
+        row.onclick=()=>toggle(f,fl,g,row,id);
+        body.appendChild(row);
+      });
+      list.appendChild(sec);
+    });
+  });
+  document.getElementById('stat-dates').textContent=FEEDS.reduce((n,f)=>n+f.groups.length,0);
+  document.getElementById('stat-files').textContent=allFiles().length;
+  if(total===0){document.getElementById('noresult').style.display='block'}else{document.getElementById('noresult').style.display='none'}
+  if(state.tab==='all'){document.getElementById('hint').textContent='Showing all feeds. Click a file to preview it in‑line. Search to narrow.'}
+  else{const f=FEEDS.find(x=>x.key===state.tab);document.getElementById('hint').textContent=f?f.blurb+' Click a file — or search.':'';
+       document.getElementById('subblurb').textContent=FEEDS.find(x=>x.key===state.tab)?.blurb||''}
+}
+
+// ---------- clicking a file opens an inline viewer ----------
+function viewerId(id){return 'v-'+id.replace(/[^\w-]/g,'_')}
+function toggle(f,fl,g,row,id){
+  const on=!!state.cur[id];
+  document.querySelectorAll('.file.on').forEach(x=>x.classList.remove('on'));
+  Object.keys(state.cur).forEach(k=>{const el=document.getElementById(viewerId(k));if(el){el.remove()}});
+  state.cur={};
+  if(on){return}
+  state.cur[id]=true; row.classList.add('on');
+  const group=document.querySelector('.group[data-f="'+f.key+'"][data-d="'+g.date+'"]');
+  group.classList.add('open');
+  const v=document.createElement('div'); v.className='viewer show'; v.id=viewerId(id);
+  v.innerHTML='<div class="hint">Loading '+esc(fl.name)+'…</div>';
+  group.querySelector('.groupbody').appendChild(v);
+  load(f,fl,v);
+}
+function load(f,fl,v){
+  const route=f.key+'/'+encodeURIComponent(fl.name);
+  if(fl.ext==='html'){ v.innerHTML='<iframe src="'+route+'" loading="lazy"></iframe>'; return }
+  if(fl.ext==='pdf'){ v.innerHTML='<p><a href="'+route+'" target="_blank" rel="noopener">⬇ Open '+esc(fl.name)+'</a> · PDFs open in the browser viewer.</p>'; return }
+  if(fl.ext==='json'){
+    fetch(route).then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>{
+      try{const j=JSON.parse(t);
+        v.innerHTML='<h3>'+esc(fl.name)+'</h3><pre>'+esc(JSON.stringify(j,null,2).slice(0,8000))+'</pre>';
+      }catch(e){v.innerHTML='<pre>'+esc(t.slice(0,8000))+'</pre>'}
+    }).catch(()=>{v.innerHTML='<div class="empty">Could not load file.</div>'});
+    return;
+  }
+  fetch(route).then(r=>{if(!r.ok)throw 0;return r.text()})
+    .then(t=>{v.innerHTML=md(t)})
+    .catch(()=>{v.innerHTML='<div class="empty">Could not load file.</div>'});
+}
+
+// ---------- live search ----------
+function applySearch(){
+  const q=document.getElementById('q').value.trim().toLowerCase();
+  const list=document.getElementById('list'); list.innerHTML='';
+  if(!q){render();return}
+  const hits=allFiles().filter(x=>{
+    const hay=(x.fl.name+' '+x.g.date+' '+x.f.title+' '+x.f.blurb).toLowerCase();
+    return q.split(/\s+/).every(term=>hay.includes(term));
+  });
+  if(hits.length===0){document.getElementById('noresult').style.display='block';return}
+  document.getElementById('noresult').style.display='none';
+  hits.forEach(h=>{
+    const f=h.f,g=h.g,fl=h.fl,id=f.key+'/'+g.date+'/'+fl.name;
+    const sec=document.createElement('section');
+    sec.innerHTML='<div class="group" data-f="'+f.key+'" data-d="'+g.date+'"><div class="grouphead">'+
+      '<span class="date">'+g.date+'</span><span class="count" style="margin-left:auto">'+f.title+'</span></div>'+
+      '<div class="groupbody"></div></div>';
+    const body=sec.querySelector('.groupbody');
+    const row=document.createElement('div'); row.className='file open';
+    row.innerHTML='<span class="ic">'+icon(fl.ext)+'</span><span class="nm">'+fl.name+'</span>'+
+      '<span class="tag '+fl.ext+'">'+fl.ext+'</span><span class="sz">'+fmt(fl.size)+'</span>';
+    row.onclick=()=>toggle(f,fl,g,row,id);
+    body.appendChild(row); list.appendChild(sec);
+  });
+}
+document.getElementById('q').addEventListener('input',applySearch);
+render();
+</script>
 </body>
 </html>
