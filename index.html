@@ -108,8 +108,8 @@ function md(t){
   for(const raw of lines){
     const l=raw.trimEnd(); let m;
     if(!l.trim()){ if(inList){html+='</ul>';inList=false} html+='\n'; continue }
-    if(m=l.match(/^#{1,6}\s+(.*)/)){ if(inList){html+='</ul>';inList=false}
-      const n=m[1].length; html+='<h'+Math.min(n,4)+'>'+inline(m[1])+'</h'+Math.min(n,4)+'>'; continue }
+    if(m=l.match(/^(#{1,6})\s+(.*)/)){ if(inList){html+='</ul>';inList=false}
+      const n=m[1].length; html+='<h'+Math.min(n,4)+'>'+inline(m[2])+'</h'+Math.min(n,4)+'>'; continue }
     if(m=l.match(/^\s*(?:[-*]|\d+\.)\s+(.*)/)){ if(!inList){html+='<ul>';inList=true}
       html+='<li>'+inline(m[1])+'</li>'; continue }
     if(l.trim()==='---'||l.trim()==='***'){ if(inList){html+='</ul>';inList=false} html+='<hr>'; continue }
