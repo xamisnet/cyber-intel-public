@@ -172,7 +172,7 @@ function render(){
   document.getElementById('stat-dates').textContent=FEEDS.reduce((n,f)=>n+f.groups.length,0);
   document.getElementById('stat-files').textContent=allFiles().length;
   document.getElementById('noresult').style.display='none';
-  if(scope.length===1){const f=FEEDS.find(x=>x.key===state.tab);document.getElementById('hint').textContent=f.version||''}
+  if(scope.length===1){const f=FEEDS.find(x=>x.key===state.tab);document.getElementById('hint').textContent=f.blurb+' — newest shown below · pick a date in the history strip to load it.'}
   else{document.getElementById('hint').textContent='Latest from every feed shown below · pick a date in the history strips to load it.'}
 }
 function feedGroups(){if(state.tab==='all')return FEEDS;const x=FEEDS.find(k=>k.key===state.tab);return x?[x]:[]}
