@@ -58,6 +58,14 @@
   .viewer blockquote{border-left:3px solid var(--accent);margin:.5rem 0;padding-left:.8rem;color:var(--muted)}
   .viewer hr{border:none;border-top:1px solid var(--border);margin:1rem 0}
   .empty{color:var(--muted);padding:2rem;text-align:center}
+  .hist{margin:1.6rem 0 .6rem}
+  .histhead{color:var(--accent);font-weight:600;font-size:13px;margin:.4rem 0 .5rem;letter-spacing:.02em}
+  .chips{display:flex;flex-wrap:wrap;gap:.4rem}
+  .chip{font:12px monospace;background:var(--panel);color:var(--muted);border:1px solid var(--border);
+        border-radius:14px;padding:.3rem .7rem;cursor:pointer;user-select:none}
+  .chip:hover{border-color:var(--accent);color:var(--ink)}
+  .chip.active{background:var(--accent);color:#0d1117;border-color:var(--accent);font-weight:600}
+  .picked{outline:2px solid var(--accent);outline-offset:2px;border-radius:8px;margin-bottom:.6rem}
   footer{margin-top:3rem;color:var(--muted);font-size:12px;border-top:1px solid var(--border);
         padding-top:1rem}
   .noresult{display:none;color:var(--red);padding:1rem}
@@ -134,40 +142,87 @@ function allFiles(){const a=[];FEEDS.forEach(f=>f.groups.forEach(g=>g.files.forE
 function render(){
   const list=document.getElementById('list'); list.innerHTML='';
   let total=0;
-  FEEDS.forEach(f=>{
-    if(state.tab!=='all'&&state.tab!==f.key)return;
+  const scope=feedGroups();
+  // ---- LANDING: newest date per feed, auto-opened & auto-loaded ----
+  scope.forEach(f=>{
+    if(!f.groups.length)return;
+    const newest=f.groups[0];
+    total+=newest.files.length;
+    const sec=buildSection(f,newest,true);
+    list.appendChild(sec);
+    autoLoad(sec,f,newest,primaryFile(f,newest));
+  });
+  // ---- HISTORY: one date-chip strip per feed; click to load that date ----
+  scope.forEach(f=>{
+    if(f.groups.length<2)return;
+    const hs=document.createElement('section');
+    hs.className='hist';
+    const head=document.createElement('div'); head.className='histhead';
+    head.textContent='📚 '+f.title+' · history';
+    hs.appendChild(head);
+    const wrap=document.createElement('div'); wrap.className='chips';
     f.groups.forEach(g=>{
-      const sec=document.createElement('section');
-      sec.innerHTML='<div class="group" data-f="'+f.key+'" data-d="'+g.date+'">'+
-        '<div class="grouphead"><span class="date">'+g.date+'</span>'+
-        '<span class="count">'+f.title+' · '+g.files.length+' file'+(g.files.length>1?'s':'')+'</span>'+
-        '<span class="arrow">▸</span></div><div class="groupbody"></div></div>';
-      const head=sec.querySelector('.grouphead'), body=sec.querySelector('.groupbody');
-      head.onclick=()=>{sec.querySelector('.group').classList.toggle('open')};
-      g.files.forEach(fl=>{
-        total++;
-        const id=f.key+'/'+g.date+'/'+fl.name;
-        const row=document.createElement('div');
-        row.className='file'+(state.cur[id]?' on':'');
-        row.innerHTML='<span class="ic">'+icon(fl.ext)+'</span><span class="nm">'+fl.name+'</span>'+
-          '<span class="tag '+fl.ext+'">'+fl.ext+'</span><span class="sz">'+fmt(fl.size)+'</span>';
-        row.onclick=()=>toggle(f,fl,g,row,id);
-        body.appendChild(row);
-      });
-      list.appendChild(sec);
+      const c=document.createElement('button'); c.className='chip'; c.textContent=g.date;
+      c.dataset.f=f.key; c.dataset.d=g.date;
+      c.onclick=()=>{loadDate(f,g,c)};
+      wrap.appendChild(c);
     });
+    hs.appendChild(wrap); list.appendChild(hs);
   });
   document.getElementById('stat-dates').textContent=FEEDS.reduce((n,f)=>n+f.groups.length,0);
   document.getElementById('stat-files').textContent=allFiles().length;
-  if(total===0){document.getElementById('noresult').style.display='block'}else{document.getElementById('noresult').style.display='none'}
-  if(state.tab==='all'){document.getElementById('hint').textContent='Showing all feeds. Click a file to preview it in‑line. Search to narrow.'}
-  else{const f=FEEDS.find(x=>x.key===state.tab);document.getElementById('hint').textContent=f?f.blurb+' Click a file — or search.':'';
-       document.getElementById('subblurb').textContent=FEEDS.find(x=>x.key===state.tab)?.blurb||''}
+  document.getElementById('noresult').style.display='none';
+  if(scope.length===1){const f=FEEDS.find(x=>x.key===state.tab);document.getElementById('hint').textContent=f.version||''}
+  else{document.getElementById('hint').textContent='Latest from every feed shown below · pick a date in the history strips to load it.'}
+}
+function feedGroups(){if(state.tab==='all')return FEEDS;const x=FEEDS.find(k=>k.key===state.tab);return x?[x]:[]}
+function primaryFile(f,g){
+  const prefs=(f.key==='quadrant')?['.html','.md']:['.md','.pdf'];
+  for(const p of prefs){const x=g.files.find(fl=>fl.name.endsWith(p));if(x)return x}
+  return g.files[0]||{name:g.files[0]?.name,ext:'md'};
+}
+function buildSection(f,g,open){
+  const sec=document.createElement('section');
+  sec.innerHTML='<div class="group'+(open?' open':'')+'" data-f="'+f.key+'" data-d="'+g.date+'">'+
+    '<div class="grouphead"><span class="date">'+g.date+'</span>'+
+    '<span class="count">'+f.title+' · '+g.files.length+' file'+(g.files.length>1?'s':'')+'</span>'+
+    '<span class="arrow">'+ (open?'▾':'▸') +'</span></div><div class="groupbody"></div></div>';
+  const grp=sec.querySelector('.group'), head=sec.querySelector('.grouphead');
+  head.onclick=()=>{grp.classList.toggle('open');head.querySelector('.arrow').textContent=grp.classList.contains('open')?'▾':'▸'};
+  g.files.forEach(fl=>{
+    const id=f.key+'/'+g.date+'/'+fl.name;
+    const row=document.createElement('div');
+    row.className='file'+(state.cur[id]?' on':'');
+    row.innerHTML='<span class="ic">'+icon(fl.ext)+'</span><span class="nm">'+fl.name+'</span>'+
+      '<span class="tag '+fl.ext+'">'+fl.ext+'</span><span class="sz">'+fmt(fl.size)+'</span>';
+    row.onclick=()=>toggleOpen(f,fl,g,row,id);
+    grp.querySelector('.groupbody').appendChild(row);
+  });
+  return sec;
+}
+function loadDate(f,g,chip){
+  // remove any previously picked date section, then load this one above history
+  document.querySelectorAll('#list .picked').forEach(x=>x.remove());
+  document.querySelectorAll('#list .chip').forEach(c=>c.classList.remove('active'));
+  chip.classList.add('active');
+  const sec=buildSection(f,g,true);
+  sec.classList.add('picked');
+  const anchor=document.getElementById('list').querySelector('.hist');
+  document.getElementById('list').insertBefore(sec,anchor);
+  autoLoad(sec,f,g,primaryFile(f,g));
+  sec.scrollIntoView({behavior:'smooth',block:'start'});
+}
+function autoLoad(sec,f,g,fl){
+  const id=f.key+'/'+g.date+'/'+fl.name;
+  const body=sec.querySelector('.groupbody');
+  const v=document.createElement('div'); v.className='viewer show'; v.id=viewerId(id);
+  v.innerHTML='<div class="hint">Loading '+esc(fl.name)+'…</div>';
+  body.appendChild(v); load(f,fl,v); state.cur[id]=true;
 }
 
 // ---------- clicking a file opens an inline viewer ----------
 function viewerId(id){return 'v-'+id.replace(/[^\w-]/g,'_')}
-function toggle(f,fl,g,row,id){
+function toggleOpen(f,fl,g,row,id){
   const on=!!state.cur[id];
   document.querySelectorAll('.file.on').forEach(x=>x.classList.remove('on'));
   Object.keys(state.cur).forEach(k=>{const el=document.getElementById(viewerId(k));if(el){el.remove()}});
@@ -219,7 +274,7 @@ function applySearch(){
     const row=document.createElement('div'); row.className='file open';
     row.innerHTML='<span class="ic">'+icon(fl.ext)+'</span><span class="nm">'+fl.name+'</span>'+
       '<span class="tag '+fl.ext+'">'+fl.ext+'</span><span class="sz">'+fmt(fl.size)+'</span>';
-    row.onclick=()=>toggle(f,fl,g,row,id);
+    row.onclick=()=>toggleOpen(f,fl,g,row,id);
     body.appendChild(row); list.appendChild(sec);
   });
 }
